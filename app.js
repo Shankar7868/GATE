@@ -195,7 +195,7 @@
   }
 
   // ==================== GRADING ====================
-  function gradeQuestion(q, rawResp, manualOverride) {
+  function gradeQuestion(q, rawResp) {
     const key = getEffectiveKey(q);
     const hasResp = rawResp !== undefined && rawResp !== null && String(rawResp).trim() !== "";
     if (key && key.answer === "MTA") {
@@ -203,11 +203,6 @@
     }
     if (!key) {
       if (!hasResp) return { status: "skipped", award: 0, max: 0, official: null, isKeyed: false };
-      if (manualOverride === "correct") return { status: "correct", award: q.marks, max: q.marks, official: "Self-graded", isKeyed: true };
-      if (manualOverride === "wrong") {
-        const neg = q.type === "MCQ" ? -(q.marks / 3) : 0;
-        return { status: "wrong", award: neg, max: q.marks, official: "Self-graded", isKeyed: true };
-      }
       return { status: "ungraded", award: 0, max: 0, official: null, isKeyed: false };
     }
     if (!hasResp) {
@@ -228,8 +223,9 @@
     }
     if (rtype === "MSQ") {
       const norm = (s) => s.toUpperCase().replace(/[^A-D]/g, "").split("").filter((v, i, a) => a.indexOf(v) === i).sort().join("");
-      const ok = norm(resp) === norm(String(key.answer));
-      return { status: ok ? "correct" : "wrong", award: ok ? q.marks : 0, max: q.marks, official: norm(String(key.answer)), isKeyed: true };
+      const accepted = String(key.answer).split(/\s+OR\s+/i).map(norm).filter(Boolean);
+      const ok = accepted.includes(norm(resp));
+      return { status: ok ? "correct" : "wrong", award: ok ? q.marks : 0, max: q.marks, official: accepted.join(" OR "), isKeyed: true };
     }
     if (rtype === "NAT") {
       const val = parseFloat(resp);
@@ -314,7 +310,7 @@
             ? '<span class="badge badge-key">Auto-Graded</span>'
             : keyedNow > 0
               ? `<span class="badge badge-key">${keyedNow}/${p.count} Keyed</span>`
-              : '<span class="badge">Self-Grade</span>'}
+              : '<span class="badge">No Key</span>'}
         </div>
         <h3>${p.title}</h3>
         <div class="paper-meta">${p.count} Questions · GA: ${p.gaCount} · CS: ${p.csCount}</div>
@@ -541,7 +537,6 @@
   }
 
   function getActiveQType(q) {
-    if (activeSession.typeOverrides[q.id]) return activeSession.typeOverrides[q.id];
     const key = getEffectiveKey(q);
     if (key && (key.type === "MCQ" || key.type === "MSQ" || key.type === "NAT")) return key.type;
     return q.type === "MSQ" || q.type === "NAT" ? q.type : "MCQ";
@@ -577,12 +572,7 @@
     applyZoom();
     $("qStage").scrollTop = 0;
 
-    // Type switcher highlight
-    $("typeOverride").querySelectorAll(".tiny-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.rtype === rtype);
-    });
-
-    // Show response widget
+    // Show locked response widget matching the question's actual type
     $("respMCQ").classList.toggle("hidden", rtype !== "MCQ");
     $("respMSQ").classList.toggle("hidden", rtype !== "MSQ");
     $("respNAT").classList.toggle("hidden", rtype !== "NAT");
@@ -794,7 +784,7 @@
     $("resMaxScore").textContent = s.maxScore > 0 ? `/ ${s.maxScore} graded marks` : "(no official keys in this set)";
     $("resAccuracy").textContent = `${acc}% accuracy`;
     $("resNote").textContent = s.ungraded > 0
-      ? `${s.ungraded} attempted question(s) are from papers without embedded answer keys. Use the Right / Wrong self-grade buttons below (or import a JSON answer key) to include them in your score.`
+      ? `${s.ungraded} attempted question(s) do not have an official answer key in this set and are excluded from the score.`
       : "Scored using official GATE rules: +1/−⅓ and +2/−⅔ for MCQ, no negative marking for MSQ/NAT, full marks for MTA.";
 
     $("kpiCorrect").textContent = s.correct;
@@ -834,7 +824,7 @@
     makeBox("By Type", s.byType);
     makeBox("By Year", s.byYear);
     if (!grid.innerHTML) {
-      grid.innerHTML = `<div class="muted">No graded questions yet — self-grade items below or import an answer key to see accuracy charts.</div>`;
+      grid.innerHTML = `<div class="muted">No officially keyed questions in this set.</div>`;
     }
   }
 
@@ -865,7 +855,7 @@
         correct: `<span class="badge badge-key">Correct (${g.award >= 0 ? "+" : ""}${g.award.toFixed(2)})</span>`,
         wrong: `<span class="badge badge-red">Wrong (${g.award.toFixed(2)})</span>`,
         skipped: `<span class="badge">Skipped (0)</span>`,
-        ungraded: `<span class="badge badge-marks">Self-Grade</span>`,
+        ungraded: `<span class="badge badge-marks">Not Graded</span>`,
       }[g.status];
 
       const key = getEffectiveKey(q);
@@ -885,13 +875,7 @@
         </div>
         <div class="review-answers">
           <span>Your Answer: <strong class="mono">${resp || "—"}</strong></span>
-          <span>Official Key: <strong class="mono">${key ? key.answer : "Not embedded"}</strong></span>
-          ${!key && resp ? `
-            <div class="self-grade-btns">
-              <button class="btn btn-outline btn-sm sg-right" type="button">✓ Mark Right</button>
-              <button class="btn btn-outline btn-sm sg-wrong" type="button">✗ Mark Wrong</button>
-            </div>
-          ` : ""}
+          <span>Official Key: <strong class="mono">${key ? key.answer : "Not available"}</strong></span>
         </div>
       `;
       card.querySelector(".review-img").addEventListener("click", () => openLightbox(q.image));
@@ -901,20 +885,6 @@
         saveJSON(STORE.bookmarks, [...bookmarks]);
         updateStats();
       });
-      const sgR = card.querySelector(".sg-right");
-      const sgW = card.querySelector(".sg-wrong");
-      if (sgR && sgW) {
-        sgR.addEventListener("click", () => {
-          rec.manualGrades[id] = "correct";
-          saveJSON(STORE.history, history);
-          openResults(rec);
-        });
-        sgW.addEventListener("click", () => {
-          rec.manualGrades[id] = "wrong";
-          saveJSON(STORE.history, history);
-          openResults(rec);
-        });
-      }
       list.appendChild(card);
     });
 
@@ -1302,17 +1272,6 @@
       saveJSON(STORE.bookmarks, [...bookmarks]);
       $("btnBookmarkQ").classList.toggle("active", bookmarks.has(qId));
       updateStats();
-    });
-
-    // Type override switcher
-    $("typeOverride").querySelectorAll(".tiny-tab").forEach((b) => {
-      b.addEventListener("click", () => {
-        const qId = activeSession.qIds[activeSession.currentIdx];
-        activeSession.typeOverrides[qId] = b.dataset.rtype;
-        delete activeSession.responses[qId];
-        setResponseValue("");
-        renderCurrentQuestion();
-      });
     });
 
     // MCQ buttons
