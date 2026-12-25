@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATE CS Arena — Shuffled Previous Year Mock Test Environment</title>
+  <meta name="description" content="Practice GATE Computer Science previous year papers (2007–2026) in an authentic shuffled CBT test environment with timer, scientific calculator, and official answer key grading." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION (Home / Results / Archive) -->
+  <header id="appHeader" class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="btnHomeBrand" type="button" title="Go to Home">
+        <span class="brand-mark">G</span>
+        <span class="brand-text">
+          <strong>GATE CS Arena</strong>
+          <small>2007–2026 Shuffled CBT</small>
+        </span>
+      </button>
+
+      <nav class="top-nav" id="homeNav">
+        <button class="nav-pill active" data-tab="builder" type="button">Test Builder</button>
+        <button class="nav-pill" data-tab="papers" type="button">Papers</button>
+        <button class="nav-pill" data-tab="history" type="button">History &amp; Saved</button>
+        <button class="nav-pill" data-tab="archive" type="button">Archive PDFs</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnImportKeyOpen" type="button" title="Import custom answer keys (JSON)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </button>
+        <button class="icon-btn" id="btnThemeToggle" type="button" title="Toggle Dark / Light Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- RESUME BANNER -->
+  <div id="resumeBanner" class="resume-banner hidden">
+    <div class="resume-banner-inner">
+      <span id="resumeText">You have an unfinished test in progress.</span>
+      <div class="resume-actions">
+        <button id="btnResumeTest" class="btn btn-primary btn-sm" type="button">Resume Test</button>
+        <button id="btnDiscardSession" class="btn btn-ghost btn-sm" type="button">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VIEW 1: HOME ================= -->
+  <main id="viewHome" class="container">
+    <!-- TAB: BUILDER -->
+    <section id="tabBuilder" class="tab-panel active">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">Computer Science &amp; Information Technology</div>
+          <h1>Practice GATE CS in a <span>shuffled</span> exam environment.</h1>
+          <p>Every user &amp; every session gets a unique Session ID and freshly shuffled questions. Official marking scheme and complete results are displayed instantly when you submit.</p>
+          <div class="candidate-row">
+            <label for="cfgCandidate" class="cand-label">Candidate Name (optional):</label>
+            <input id="cfgCandidate" class="input cand-input" type="text" placeholder="Shown on your scorecard" maxlength="40" />
+          </div>
+        </div>
+        <div class="hero-stats" id="heroStats">
+          <div class="stat-tile"><strong id="statTotalQs">—</strong><span>Questions</span></div>
+          <div class="stat-tile"><strong id="statTotalPapers">—</strong><span>CBT Papers</span></div>
+          <div class="stat-tile"><strong id="statKeyedQs">—</strong><span>Auto-Graded</span></div>
+          <div class="stat-tile"><strong id="statAttempts">0</strong><span>Attempts</span></div>
+        </div>
+      </div>
+
+      <!-- QUICK START PRESETS -->
+      <div class="section-heading">
+        <h2>Quick Start</h2>
+        <span>One-click shuffled sessions</span>
+      </div>
+      <div class="presets-grid">
+        <button class="preset-card" data-preset="full-mock" type="button">
+          <span class="preset-tag tag-blue">100% Auto-Graded</span>
+          <h3>Full GATE Mock</h3>
+          <p>10 GA + 55 CS · 100 marks · 180 min · fresh shuffle &amp; instant scorecard.</p>
+          <span class="preset-cta">Start New Session →</span>
+        </button>
+        <button class="preset-card" data-preset="keyed-sprint" type="button">
+          <span class="preset-tag tag-green">Instant Results</span>
+          <h3>Auto-Graded Sprint</h3>
+          <p>20 freshly shuffled official-key questions · 45 min · separate session.</p>
+          <span class="preset-cta">Start New Session →</span>
+        </button>
+        <button class="preset-card" data-preset="rapid-10" type="button">
+          <span class="preset-tag tag-amber">Auto-Graded Warm-Up</span>
+          <h3>Rapid 10 Drill</h3>
+          <p>10 shuffled official-key questions · untimed practice with instant check.</p>
+          <span class="preset-cta">Start New Session →</span>
+        </button>
+        <button class="preset-card" data-preset="recent-mix" type="button">
+          <span class="preset-tag tag-purple">2022–2026 · Self-Grade</span>
+          <h3>Latest Pattern Mix</h3>
+          <p>30 shuffled questions from the newest GATE CS exams (self-grade or import key).</p>
+          <span class="preset-cta">Start New Session →</span>
+        </button>
+      </div>
+
+      <!-- CUSTOM TEST BUILDER -->
+      <div class="card builder-card">
+        <div class="builder-header">
+          <div>
+            <h2>Custom Shuffled Test Builder</h2>
+            <p class="muted">Pick papers, filters, shuffle seed, and timer mode.</p>
+          </div>
+          <div class="pool-badge" id="poolMatchBadge">Matching: <strong>0</strong> questions</div>
+        </div>
+
+        <div class="builder-grid">
+          <div class="field-group full">
+            <div class="label-row">
+              <label>Source Papers</label>
+              <div class="quick-links">
+                <button class="link-btn" data-select="all" type="button">All</button>
+                <button class="link-btn" data-select="keyed" type="button">Official Key Only</button>
+                <button class="link-btn" data-select="recent" type="button">2022–2026</button>
+                <button class="link-btn" data-select="none" type="button">Clear</button>
+              </div>
+            </div>
+            <div id="paperChips" class="chips-wrap"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgSection">Section</label>
+            <select id="cfgSection" class="input">
+              <option value="ALL">Both (GA + CS)</option>
+              <option value="CS">CS Technical Only</option>
+              <option value="GA">General Aptitude (GA) Only</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgMarks">Marks</label>
+            <select id="cfgMarks" class="input">
+              <option value="ALL">1 Mark &amp; 2 Marks</option>
+              <option value="1">1 Mark Only</option>
+              <option value="2">2 Marks Only</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgType">Question Type</label>
+            <select id="cfgType" class="input">
+              <option value="ALL">All Types (MCQ / MSQ / NAT)</option>
+              <option value="MCQ">MCQ Only</option>
+              <option value="MSQ">MSQ Only</option>
+              <option value="NAT">NAT Only</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgCount">Number of Questions</label>
+            <div class="count-row">
+              <input id="cfgCount" class="input" type="number" min="1" max="500" value="25" />
+              <button class="btn btn-outline btn-sm" id="btnSetMaxCount" type="button">All</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgTimerMode">Exam Mode &amp; Timer</label>
+            <select id="cfgTimerMode" class="input">
+              <option value="countdown">Exam Mode (Countdown Timer)</option>
+              <option value="stopwatch">Exam Mode (Stopwatch)</option>
+              <option value="practice">Practice Mode (Untimed + Instant Check)</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="durationField">
+            <label for="cfgMinutes">Duration (minutes)</label>
+            <input id="cfgMinutes" class="input" type="number" min="1" max="360" value="65" />
+          </div>
+
+          <div class="field-group">
+            <label for="cfgSeed">Shuffle Seed (optional)</label>
+            <div class="count-row">
+              <input id="cfgSeed" class="input mono" type="text" placeholder="Random every time" maxlength="24" />
+              <button class="btn btn-outline btn-sm" id="btnGenSeed" type="button" title="Generate shareable seed">Roll</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgSearch">Keyword Search (text PDFs)</label>
+            <input id="cfgSearch" class="input" type="search" placeholder="e.g. deadlock, dijkstra, regex…" />
+          </div>
+
+          <div class="field-group full toggles-row">
+            <label class="switch">
+              <input type="checkbox" id="cfgShuffle" checked />
+              <span class="slider"></span>
+              <span>Shuffle question order</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="cfgKeyedOnly" checked />
+              <span class="slider"></span>
+              <span>Official answer key only (auto-grade)</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="cfgShowSource" />
+              <span class="slider"></span>
+              <span>Show paper year/Q# during test</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="cfgGroupSections" />
+              <span class="slider"></span>
+              <span>Keep GA &amp; CS sections separated</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="builder-footer">
+          <div class="seed-share">
+            <button id="btnCopyShareLink" class="btn btn-ghost btn-sm" type="button">Copy Share Link</button>
+          </div>
+          <button id="btnStartCustom" class="btn btn-primary btn-lg" type="button">
+            Start Shuffled Test →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: PAPERS -->
+    <section id="tabPapers" class="tab-panel">
+      <div class="section-heading">
+        <h2>Individual Question Papers (2012–2026)</h2>
+        <span>Take any paper shuffled or in original order</span>
+      </div>
+      <div id="papersGrid" class="papers-grid"></div>
+    </section>
+
+    <!-- TAB: HISTORY & SAVED -->
+    <section id="tabHistory" class="tab-panel">
+      <div class="history-toolbar">
+        <div class="section-heading" style="margin:0">
+          <h2>History &amp; Saved Questions</h2>
+          <span>Stored locally in your browser</span>
+        </div>
+        <div class="toolbar-btns">
+          <button id="btnPracticeBookmarks" class="btn btn-outline btn-sm" type="button">Practice Bookmarks (<span id="bmCount">0</span>)</button>
+          <button id="btnPracticeWrong" class="btn btn-outline btn-sm" type="button">Retry Wrong (<span id="wrongCount">0</span>)</button>
+          <button id="btnClearHistory" class="btn btn-ghost btn-sm danger-text" type="button">Clear History</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- TAB: ARCHIVE PDFs -->
+    <section id="tabArchive" class="tab-panel">
+      <div class="section-heading">
+        <h2>Scanned &amp; Outlined Archive Papers</h2>
+        <span>Full PDF papers preserved from CS.zip (2007–2011, 2019, 2021)</span>
+      </div>
+      <p class="muted" style="margin-bottom:18px">These papers are scanned images or vector-outlined PDFs without extractable question markers, so they are available directly as full PDF booklets.</p>
+      <div id="archiveGrid" class="papers-grid"></div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: EXAM (CBT) ================= -->
+  <div id="viewExam" class="exam-shell hidden">
+    <header class="exam-topbar">
+      <div class="exam-title-block">
+        <button id="btnExitExam" class="icon-btn" type="button" title="Exit to Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div>
+          <strong id="examTitle">Shuffled Mock Test</strong>
+          <div class="exam-sub" id="examSub">Seed: —</div>
+        </div>
+      </div>
+
+      <div class="exam-sections" id="examSectionTabs">
+        <button class="sec-tab active" data-sec="ALL" type="button">All</button>
+        <button class="sec-tab" data-sec="GA" type="button">GA</button>
+        <button class="sec-tab" data-sec="CS" type="button">CS</button>
+      </div>
+
+      <div class="exam-controls">
+        <div class="timer-pill" id="timerDisplay" title="Time remaining / elapsed">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="timerText" class="mono">00:00:00</span>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnToggleCalc" type="button" title="Scientific Calculator (C)">
+          <span>Calc</span>
+        </button>
+        <button class="icon-btn" id="btnToggleImgInvert" type="button" title="Invert question image for dark mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="btnExamTheme" type="button" title="Toggle theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn btn-outline btn-sm mobile-only" id="btnTogglePalette" type="button">Palette</button>
+        <button class="btn btn-primary btn-sm" id="btnSubmitExam" type="button">Submit</button>
+      </div>
+    </header>
+
+    <div class="exam-body">
+      <main class="exam-main">
+        <div class="q-meta-bar">
+          <div class="q-meta-left">
+            <span class="q-index" id="qIndexLabel">Question 1 of 65</span>
+            <span class="badge" id="qSecBadge">CS</span>
+            <span class="badge badge-type" id="qTypeBadge">MCQ</span>
+            <span class="badge badge-marks" id="qMarksBadge">+1 / -0.33</span>
+            <span class="badge badge-key hidden" id="qKeyBadge">Official Key</span>
+            <span class="badge badge-source hidden" id="qSourceBadge">2024 CS1 · Q.1</span>
+          </div>
+          <div class="q-meta-right">
+            <div class="zoom-controls">
+              <button class="icon-btn-sm" id="btnZoomOut" type="button" title="Zoom out">−</button>
+              <span id="zoomLabel" class="mono">Fit</span>
+              <button class="icon-btn-sm" id="btnZoomIn" type="button" title="Zoom in">+</button>
+            </div>
+            <button class="icon-btn-sm" id="btnBookmarkQ" type="button" title="Bookmark question (B)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="q-stage" id="qStage">
+          <div class="q-image-wrap" id="qImageWrap">
+            <img id="qImage" src="" alt="GATE Question" draggable="false" />
+          </div>
+        </div>
+
+        <!-- RESPONSE PANEL -->
+        <div class="response-panel">
+          <div class="response-header">
+            <span class="resp-title" id="respTitle">Select your answer</span>
+            <div class="type-override" id="typeOverride" title="Switch input type if question has no embedded key">
+              <button class="tiny-tab" data-rtype="MCQ" type="button">MCQ</button>
+              <button class="tiny-tab" data-rtype="MSQ" type="button">MSQ</button>
+              <button class="tiny-tab" data-rtype="NAT" type="button">NAT</button>
+            </div>
+          </div>
+
+          <div id="respMCQ" class="options-row">
+            <button class="opt-btn" data-opt="A" type="button"><kbd>A</kbd><span>Option A</span></button>
+            <button class="opt-btn" data-opt="B" type="button"><kbd>B</kbd><span>Option B</span></button>
+            <button class="opt-btn" data-opt="C" type="button"><kbd>C</kbd><span>Option C</span></button>
+            <button class="opt-btn" data-opt="D" type="button"><kbd>D</kbd><span>Option D</span></button>
+          </div>
+
+          <div id="respMSQ" class="options-row hidden">
+            <button class="opt-btn msq" data-opt="A" type="button"><kbd>A</kbd><span>Option A</span></button>
+            <button class="opt-btn msq" data-opt="B" type="button"><kbd>B</kbd><span>Option B</span></button>
+            <button class="opt-btn msq" data-opt="C" type="button"><kbd>C</kbd><span>Option C</span></button>
+            <button class="opt-btn msq" data-opt="D" type="button"><kbd>D</kbd><span>Option D</span></button>
+          </div>
+
+          <div id="respNAT" class="nat-wrap hidden">
+            <input id="natInput" class="nat-input mono" type="text" inputmode="decimal" placeholder="Enter value…" autocomplete="off" />
+            <div class="nat-keypad" id="natKeypad">
+              <button type="button" data-key="7">7</button>
+              <button type="button" data-key="8">8</button>
+              <button type="button" data-key="9">9</button>
+              <button type="button" data-key="BACK">⌫</button>
+              <button type="button" data-key="4">4</button>
+              <button type="button" data-key="5">5</button>
+              <button type="button" data-key="6">6</button>
+              <button type="button" data-key="-">−</button>
+              <button type="button" data-key="1">1</button>
+              <button type="button" data-key="2">2</button>
+              <button type="button" data-key="3">3</button>
+              <button type="button" data-key=".">.</button>
+              <button type="button" data-key="0">0</button>
+              <button type="button" data-key="CLR" class="span-3">Clear</button>
+            </div>
+          </div>
+
+          <div id="instantFeedback" class="instant-feedback hidden"></div>
+        </div>
+
+        <!-- ACTION BAR -->
+        <footer class="exam-footer">
+          <div class="footer-left">
+            <button class="btn btn-outline" id="btnMarkReview" type="button">Mark for Review &amp; Next</button>
+            <button class="btn btn-ghost" id="btnClearResp" type="button">Clear Response</button>
+            <button class="btn btn-outline hidden" id="btnCheckInstant" type="button">Check Answer</button>
+          </div>
+          <div class="footer-right">
+            <button class="btn btn-outline" id="btnPrevQ" type="button">← Previous</button>
+            <button class="btn btn-primary" id="btnSaveNext" type="button">Save &amp; Next →</button>
+          </div>
+        </footer>
+      </main>
+
+      <!-- RIGHT PALETTE SIDEBAR -->
+      <aside class="palette-sidebar" id="paletteSidebar">
+        <div class="palette-head">
+          <strong>Question Palette</strong>
+          <button class="icon-btn-sm mobile-only" id="btnClosePalette" type="button">✕</button>
+        </div>
+        <div class="palette-legend">
+          <div><span class="p-dot answered" id="legAnswered">0</span> Answered</div>
+          <div><span class="p-dot not-answered" id="legNotAnswered">0</span> Not Answered</div>
+          <div><span class="p-dot not-visited" id="legNotVisited">0</span> Not Visited</div>
+          <div><span class="p-dot marked" id="legMarked">0</span> Marked Review</div>
+          <div class="span-2"><span class="p-dot ans-marked" id="legAnsMarked">0</span> Answered &amp; Marked</div>
+        </div>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div class="palette-foot">
+          <div class="kbd-hint">Keys: <kbd>A-D</kbd> answer · <kbd>←/→</kbd> nav · <kbd>M</kbd> mark · <kbd>B</kbd> star · <kbd>C</kbd> calc</div>
+          <button class="btn btn-primary btn-block" id="btnSubmitSide" type="button">Submit Test</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ================= VIEW 3: RESULTS ================= -->
+  <main id="viewResults" class="container hidden">
+    <div class="result-hero">
+      <div class="result-main">
+        <div class="hero-eyebrow" id="resMeta">Completed · Seed —</div>
+        <h1 id="resTitle">Test Summary</h1>
+        <div class="result-score-line">
+          <span class="score-big mono" id="resScore">0.00</span>
+          <span class="score-denom" id="resMaxScore">/ 0 marks</span>
+          <span class="score-pill" id="resAccuracy">0% accuracy</span>
+        </div>
+        <p class="muted" id="resNote"></p>
+      </div>
+      <div class="result-kpis">
+        <div class="kpi kpi-green"><strong id="kpiCorrect">0</strong><span>Correct</span></div>
+        <div class="kpi kpi-red"><strong id="kpiWrong">0</strong><span>Wrong</span></div>
+        <div class="kpi kpi-gray"><strong id="kpiSkipped">0</strong><span>Skipped</span></div>
+        <div class="kpi kpi-amber"><strong id="kpiUngraded">0</strong><span>Ungraded</span></div>
+        <div class="kpi"><strong id="kpiTime" class="mono">00:00</strong><span>Total Time</span></div>
+      </div>
+    </div>
+
+    <div class="result-actions-bar no-print">
+      <button class="btn btn-primary" id="btnStartNewSession" type="button">Start New Shuffled Session →</button>
+      <button class="btn btn-outline" id="btnRetryWrong" type="button">Retry Wrong Questions</button>
+      <button class="btn btn-outline" id="btnNewShuffle" type="button">Reshuffle Same Set</button>
+      <button class="btn btn-outline" id="btnPrintResult" type="button">Print / Save PDF</button>
+      <button class="btn btn-ghost" id="btnExportResult" type="button">Export JSON</button>
+      <button class="btn btn-ghost" id="btnResultHome" type="button">← Back Home</button>
+    </div>
+
+    <div class="card breakdown-card">
+      <h2>Performance Breakdown</h2>
+      <div id="breakdownGrid" class="breakdown-grid"></div>
+    </div>
+
+    <div class="review-header">
+      <h2>Question-by-Question Review</h2>
+      <div class="review-filters" id="reviewFilters">
+        <button class="rf-btn active" data-rf="all" type="button">All</button>
+        <button class="rf-btn" data-rf="wrong" type="button">Wrong</button>
+        <button class="rf-btn" data-rf="correct" type="button">Correct</button>
+        <button class="rf-btn" data-rf="skipped" type="button">Skipped</button>
+        <button class="rf-btn" data-rf="ungraded" type="button">Ungraded</button>
+        <button class="rf-btn" data-rf="bookmarked" type="button">Bookmarked</button>
+      </div>
+    </div>
+    <div id="reviewList" class="review-list"></div>
+  </main>
+
+  <!-- ================= FLOATING VIRTUAL CALCULATOR ================= -->
+  <div id="calcModal" class="calc-window hidden" role="dialog" aria-label="Scientific Calculator">
+    <div class="calc-titlebar" id="calcDragHandle">
+      <span>GATE Scientific Calculator</span>
+      <div class="calc-title-right">
+        <button type="button" id="calcAngleMode" class="calc-angle-btn">DEG</button>
+        <button type="button" id="btnCloseCalc" class="icon-btn-sm">✕</button>
+      </div>
+    </div>
+    <div class="calc-screen">
+      <div class="calc-expr mono" id="calcExpr"></div>
+      <div class="calc-val mono" id="calcVal">0</div>
+    </div>
+    <div class="calc-mem-row">
+      <button data-c="MC">MC</button>
+      <button data-c="MR">MR</button>
+      <button data-c="MS">MS</button>
+      <button data-c="M+">M+</button>
+      <button data-c="M-">M−</button>
+      <span id="calcMemFlag" class="mem-flag"></span>
+    </div>
+    <div class="calc-keys">
+      <button data-c="sin" class="fn">sin</button>
+      <button data-c="cos" class="fn">cos</button>
+      <button data-c="tan" class="fn">tan</button>
+      <button data-c="pi" class="fn">π</button>
+      <button data-c="e" class="fn">e</button>
+
+      <button data-c="asin" class="fn">sin⁻¹</button>
+      <button data-c="acos" class="fn">cos⁻¹</button>
+      <button data-c="atan" class="fn">tan⁻¹</button>
+      <button data-c="ln" class="fn">ln</button>
+      <button data-c="log" class="fn">log₁₀</button>
+
+      <button data-c="sqrt" class="fn">√x</button>
+      <button data-c="sq" class="fn">x²</button>
+      <button data-c="pow" class="fn">xʸ</button>
+      <button data-c="exp" class="fn">eˣ</button>
+      <button data-c="pow10" class="fn">10ˣ</button>
+
+      <button data-c="fact" class="fn">n!</button>
+      <button data-c="inv" class="fn">1/x</button>
+      <button data-c="(" class="fn">(</button>
+      <button data-c=")" class="fn">)</button>
+      <button data-c="log2" class="fn">log₂</button>
+
+      <button data-c="7">7</button>
+      <button data-c="8">8</button>
+      <button data-c="9">9</button>
+      <button data-c="C" class="danger">C</button>
+      <button data-c="BACK" class="op">⌫</button>
+
+      <button data-c="4">4</button>
+      <button data-c="5">5</button>
+      <button data-c="6">6</button>
+      <button data-c="*" class="op">×</button>
+      <button data-c="/" class="op">÷</button>
+
+      <button data-c="1">1</button>
+      <button data-c="2">2</button>
+      <button data-c="3">3</button>
+      <button data-c="+" class="op">+</button>
+      <button data-c="-" class="op">−</button>
+
+      <button data-c="0">0</button>
+      <button data-c=".">.</button>
+      <button data-c="NEG">±</button>
+      <button data-c="%" class="op">%</button>
+      <button data-c="=" class="eq">=</button>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOM ANSWER KEY MODAL ================= -->
+  <div id="keyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Import Custom Answer Keys">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Import Custom Answer Keys</h3>
+        <button id="btnCloseKeyModal" class="icon-btn-sm" type="button">✕</button>
+      </div>
+      <p class="muted">Papers like 2022–2026 don't embed answer keys inside the official question PDF. Paste or upload a JSON file to enable automatic grading for them permanently (saved in your browser).</p>
+      <pre class="code-sample mono">{
+  "2024_CS1_GA01": { "type": "MCQ", "answer": "B" },
+  "2024_CS1_CS11": { "type": "NAT", "ranges": [[42, 42]], "answer": "42" },
+  "2024_CS1_CS12": { "type": "MSQ", "answer": "AC" }
+}</pre>
+      <div class="file-row">
+        <input type="file" id="keyFileInput" accept=".json" />
+        <span class="muted" id="customKeyCount">0 custom keys loaded</span>
+      </div>
+      <textarea id="keyJsonText" class="input mono" rows="6" placeholder="Paste JSON here…"></textarea>
+      <div class="modal-foot">
+        <button id="btnClearCustomKeys" class="btn btn-ghost btn-sm danger-text" type="button">Clear Custom Keys</button>
+        <button id="btnSaveCustomKeys" class="btn btn-primary" type="button">Save Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRM SUBMIT MODAL ================= -->
+  <div id="submitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Submit Test Confirmation">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Submit Test?</h3>
+        <button id="btnCancelSubmit" class="icon-btn-sm" type="button">✕</button>
+      </div>
+      <div id="submitSummary" class="submit-summary"></div>
+      <div class="modal-foot">
+        <button id="btnKeepGoing" class="btn btn-outline" type="button">Continue Test</button>
+        <button id="btnConfirmSubmit" class="btn btn-primary" type="button">Submit &amp; View Results</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LIGHTBOX ================= -->
+  <div id="lightbox" class="modal-backdrop hidden">
+    <button class="lightbox-close" id="btnCloseLightbox" type="button">✕</button>
+    <img id="lightboxImg" src="" alt="Zoomed Question" />
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
